@@ -13,6 +13,7 @@ type Overview = {
   opportunities: number;
   opportunityBreakdown: { jobs: number; internships: number; partTime: number };
   recentOpportunities: { id: string; title: string; company: string | null; type: string; createdAt: string; _count: { applications: number } }[];
+  quizAnalytics: { attempts: number; averagePercentage: number; recent: { student: string; quiz: string; percentage: number; submittedAt: string }[] };
 };
 
 const managementLinks = [
@@ -31,6 +32,7 @@ export default function Admin() {
   return <main className="mx-auto max-w-7xl space-y-7 p-5 md:p-7">
     <PageHeader title="Admin Dashboard" description="Monitor and manage the opportunities students can discover and apply to." />
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><ScoreCard label="Students" value={data.students}/><ScoreCard label="Applications" value={data.applications}/><ScoreCard label="Total opportunities" value={data.opportunities}/>{user?.role === "SUPER_ADMIN" && <ScoreCard label="Administrators" value={data.admins}/>}</div>
+    <section className="grid gap-5 lg:grid-cols-[1fr_1.4fr]"><div className="card p-5"><h2 className="font-bold">Quiz performance</h2><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-xl bg-indigo-50 p-4"><p className="text-xs muted">Attempts</p><p className="mt-1 text-3xl font-black">{data.quizAnalytics.attempts}</p></div><div className="rounded-xl bg-emerald-50 p-4"><p className="text-xs muted">Average score</p><p className="mt-1 text-3xl font-black">{data.quizAnalytics.averagePercentage}%</p></div></div></div><div className="card p-5"><h2 className="font-bold">Recent student scores</h2><div className="mt-4 space-y-3">{data.quizAnalytics.recent.length ? data.quizAnalytics.recent.map((item, index) => <div key={`${item.student}-${item.quiz}-${index}`}><div className="flex justify-between text-sm"><span>{item.student} · {item.quiz}</span><b>{item.percentage}%</b></div><div className="mt-1 h-2 rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-600" style={{ width: `${item.percentage}%` }} /></div></div>) : <p className="text-sm muted">No quiz attempts have been submitted.</p>}</div></div></section>
     <section className="grid gap-4 md:grid-cols-3">
       <div className="card p-5"><p className="text-xs muted">Jobs</p><p className="mt-2 text-3xl font-extrabold">{data.opportunityBreakdown.jobs}</p><Link href="/admin/jobs" className="mt-4 inline-block text-sm font-semibold text-indigo-600">Manage jobs →</Link></div>
       <div className="card p-5"><p className="text-xs muted">Internships</p><p className="mt-2 text-3xl font-extrabold">{data.opportunityBreakdown.internships}</p><Link href="/admin/internships" className="mt-4 inline-block text-sm font-semibold text-indigo-600">Manage internships →</Link></div>

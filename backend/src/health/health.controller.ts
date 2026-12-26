@@ -2,5 +2,5 @@ import { Controller, Get } from "@nestjs/common";
 @Controller("health")
 export class HealthController {
   @Get()
-  getHealth(){return {status:"ok",service:"Student Life Enhancer+ Backend",database:"PostgreSQL + Prisma"};}
+  getHealth(){return {status:"ok",service:"Student Life Enhancer Backend",database:"PostgreSQL + Prisma"};}
 }

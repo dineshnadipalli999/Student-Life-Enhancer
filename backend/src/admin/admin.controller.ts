@@ -12,6 +12,9 @@ export class AdminController {
   @Get("students")
   students(@Headers("x-user-id") requesterId?: string) { return this.adminService.students(requesterId); }
 
+  @Get("student-analytics")
+  studentAnalytics(@Headers("x-user-id") requesterId?: string) { return this.adminService.studentAnalytics(requesterId); }
+
   @Get("admins")
   admins(@Headers("x-user-id") requesterId?: string) { return this.adminService.admins(requesterId); }
 

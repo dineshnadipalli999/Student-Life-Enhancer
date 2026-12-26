@@ -19,6 +19,10 @@ import {
   Trophy,
   FlaskConical,
   MessageCircle,
+  UsersRound,
+  Video,
+  ClipboardCheck,
+  BarChart3,
   Settings,
   Bell,
   Menu,
@@ -28,7 +32,8 @@ import {
 const nav = [
   ["Dashboard", "/dashboard", LayoutDashboard],
   ["My Profile", "/profile", User],
-  ["Resume Intelligence", "/resume", FileText],
+  ["Resume Maker", "/resume/maker", FileText],
+  ["Resume Analyzer", "/resume/analyzer", FileText],
   ["Career Explorer", "/careers", Compass],
   ["Career Recommendations", "/careers/recommendations", Target],
   ["Skill Gap", "/skills", Brain],
@@ -41,6 +46,10 @@ const nav = [
   ["Scholarships", "/scholarships", Trophy],
   ["Career Simulator", "/simulator", FlaskConical],
   ["AI Career Assistant", "/assistant", MessageCircle],
+  ["Study Groups", "/groups", UsersRound],
+  ["Video Library", "/videos", Video],
+  ["Practice Quizzes", "/quizzes", ClipboardCheck],
+  ["Academic Analysis", "/academic", BarChart3],
 ] as const;
 
 export default function AppShell({
@@ -74,7 +83,7 @@ export default function AppShell({
           className="text-lg font-extrabold tracking-tight"
         >
           Student Life{" "}
-          <span className="text-indigo-600">Enhancer+</span>
+          <span className="text-indigo-600">Enhancer</span>
         </Link>
 
         {mobile && (

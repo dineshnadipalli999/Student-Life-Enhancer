@@ -16,8 +16,12 @@ import { CourseProgressModule } from "./course-progress/course-progress.module";
 import { ResumeModule } from "./resume/resume.module";
 import { AssistantModule } from "./assistant/assistant.module";
 import { ScholarshipsModule } from "./scholarships/scholarships.module";
+import { GroupsModule } from "./groups/groups.module";
+import { AcademicModule } from "./academic/academic.module";
+import { VideosModule } from "./videos/videos.module";
+import { QuizzesModule } from "./quizzes/quizzes.module";
 
 @Module({
-  imports: [ConfigModule.forRoot({isGlobal:true}), PrismaModule, AuthModule, ProfileModule, NotificationsModule, AdminModule, ContentModule, ApplicationsModule, MarketModule, CourseProgressModule, ResumeModule, AssistantModule, ScholarshipsModule, HealthModule, CareersModule, SkillsModule, OpportunitiesModule],
+  imports: [ConfigModule.forRoot({isGlobal:true}), PrismaModule, AuthModule, ProfileModule, NotificationsModule, AdminModule, ContentModule, ApplicationsModule, MarketModule, CourseProgressModule, ResumeModule, AssistantModule, ScholarshipsModule, GroupsModule, AcademicModule, VideosModule, QuizzesModule, HealthModule, CareersModule, SkillsModule, OpportunitiesModule],
 })
 export class AppModule {}

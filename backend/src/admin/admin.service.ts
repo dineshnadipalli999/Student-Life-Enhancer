@@ -7,7 +7,7 @@ export class AdminService {
   constructor(private readonly prisma: PrismaService, private readonly authService: AuthService) {}
 
   async overview() {
-    const [students, admins, applications, opportunities, jobs, internships, partTime, recentOpportunities] = await Promise.all([
+    const [students, admins, applications, opportunities, jobs, internships, partTime, recentOpportunities, quizAttempts] = await Promise.all([
       this.prisma.user.count({ where: { role: "STUDENT" } }),
       this.prisma.user.count({ where: { role: "ADMIN" } }),
       this.prisma.application.count(),
@@ -20,6 +20,7 @@ export class AdminService {
         take: 6,
         include: { _count: { select: { applications: true } } },
       }),
+      this.prisma.quizAttempt.findMany({ orderBy: { submittedAt: "desc" }, take: 100, include: { user: { select: { name: true } }, quiz: { select: { title: true } } } }),
     ]);
     return {
       students,
@@ -28,6 +29,11 @@ export class AdminService {
       opportunities,
       opportunityBreakdown: { jobs, internships, partTime },
       recentOpportunities,
+      quizAnalytics: {
+        attempts: quizAttempts.length,
+        averagePercentage: quizAttempts.length ? Math.round(quizAttempts.reduce((sum, attempt) => sum + (attempt.maxScore ? attempt.score / attempt.maxScore * 100 : 0), 0) / quizAttempts.length) : 0,
+        recent: quizAttempts.slice(0, 10).map(attempt => ({ student: attempt.user.name, quiz: attempt.quiz.title, percentage: attempt.maxScore ? Math.round(attempt.score / attempt.maxScore * 100) : 0, submittedAt: attempt.submittedAt })),
+      },
     };
   }
 
@@ -37,6 +43,21 @@ export class AdminService {
       where: { role: "STUDENT" },
       select: { id: true, name: true, email: true, role: true, createdAt: true, profile: { select: { degree: true, branch: true } } },
       orderBy: { createdAt: "desc" },
+    });
+  }
+
+  async studentAnalytics(requesterId?: string) {
+    await this.requireAdministrator(requesterId);
+    const students = await this.prisma.user.findMany({
+      where: { role: "STUDENT" },
+      select: { id: true, name: true, email: true, academicRecords: { orderBy: { occurredAt: "desc" }, take: 20, select: { subject: true, topic: true, kind: true, score: true, maxScore: true, occurredAt: true } } },
+      orderBy: { name: "asc" },
+    });
+    return students.map(student => {
+      const total = student.academicRecords.reduce((sum, record) => sum + record.score, 0);
+      const max = student.academicRecords.reduce((sum, record) => sum + record.maxScore, 0);
+      const percentage = max ? Math.round(total / max * 100) : null;
+      return { id: student.id, name: student.name, email: student.email, percentage, status: percentage === null ? "No data" : percentage < 50 ? "High risk" : percentage < 70 ? "Needs attention" : "On track", assessments: student.academicRecords.length, recent: student.academicRecords.slice(0, 5) };
     });
   }
 

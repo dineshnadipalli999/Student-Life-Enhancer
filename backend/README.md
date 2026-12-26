@@ -1,4 +1,4 @@
-# Student Life Enhancer+ Backend
+# Student Life Enhancer Backend
 
 NestJS + PostgreSQL + Prisma backend foundation.
 
@@ -15,6 +15,24 @@ NestJS + PostgreSQL + Prisma backend foundation.
 
 Backend runs at http://localhost:5010
 Health check: http://localhost:5010/api/health
+
+## Feature modules
+
+The backend now includes:
+
+- Study groups and member-owned resources at `/api/groups`.
+- Structured, owner-protected resumes at `/api/resume/:userId`.
+- Academic records, risk analysis, and adaptive recommendations at `/api/academic`.
+- Administrator-managed videos and student completion progress at `/api/videos`.
+- Global and group quizzes, backend scoring, attempt limits, and private attempts at `/api/quizzes`.
+
+Run existing migrations on a deployed database with:
+
+```bash
+npx prisma migrate deploy
+```
+
+Academic analysis uses persisted examination, quiz, assignment, and learning-activity records only. Attendance is intentionally not collected or used.
 
 IMPORTANT:
 Your PostgreSQL connection code/config belongs ONLY in:

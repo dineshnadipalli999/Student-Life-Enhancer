@@ -47,6 +47,10 @@ export default function ClientAppShell({
     return null;
   }
 
+  if (pathname.startsWith("/quizzes/")) {
+    return <>{children}</>;
+  }
+
   // The nested admin layout owns the admin shell.
   if (pathname.startsWith("/admin")) {
     return <>{children}</>;

@@ -1,6 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { PDFParse } from "pdf-parse";
+import { SaveResumeDto } from "./dto/save-resume.dto";
+import { Prisma } from "@prisma/client";
 
 type UploadedResume = { originalname: string; buffer: Buffer; mimetype: string };
 
@@ -9,6 +11,42 @@ export class ResumeService {
   constructor(private readonly prisma: PrismaService) {}
   latest(userId: string) {
     return this.prisma.resume.findFirst({ where: { userId }, orderBy: { createdAt: "desc" } });
+  }
+
+  private requireOwner(userId: string, requesterId?: string) {
+    if (!requesterId) throw new UnauthorizedException("You must be signed in");
+    if (userId !== requesterId) throw new ForbiddenException("You can only access your own resumes");
+  }
+
+  async list(userId: string, requesterId?: string) {
+    this.requireOwner(userId, requesterId);
+    return this.prisma.resume.findMany({ where: { userId }, orderBy: { updatedAt: "desc" } });
+  }
+
+  async create(userId: string, requesterId: string | undefined, dto: SaveResumeDto) {
+    this.requireOwner(userId, requesterId);
+    return this.prisma.resume.create({ data: { userId, name: dto.name.trim(), template: dto.template || "ats", targetRole: dto.targetRole?.trim() || "", data: dto.data as Prisma.InputJsonValue } });
+  }
+
+  async update(userId: string, id: string, requesterId: string | undefined, dto: SaveResumeDto) {
+    this.requireOwner(userId, requesterId);
+    const resume = await this.prisma.resume.findFirst({ where: { id, userId } });
+    if (!resume) throw new NotFoundException("Resume not found");
+    return this.prisma.resume.update({ where: { id }, data: { name: dto.name.trim(), template: dto.template || resume.template, targetRole: dto.targetRole?.trim() || "", data: dto.data as Prisma.InputJsonValue } });
+  }
+
+  async copy(userId: string, id: string, requesterId?: string) {
+    this.requireOwner(userId, requesterId);
+    const resume = await this.prisma.resume.findFirst({ where: { id, userId } });
+    if (!resume) throw new NotFoundException("Resume not found");
+    return this.prisma.resume.create({ data: { userId, name: `${resume.name} (Copy)`, template: resume.template, targetRole: resume.targetRole, data: resume.data === null ? Prisma.JsonNull : resume.data as Prisma.InputJsonValue } });
+  }
+
+  async remove(userId: string, id: string, requesterId?: string) {
+    this.requireOwner(userId, requesterId);
+    const result = await this.prisma.resume.deleteMany({ where: { id, userId } });
+    if (!result.count) throw new NotFoundException("Resume not found");
+    return { message: "Resume deleted" };
   }
 
   async analyze(userId: string, file: UploadedResume, targetRole: string) {

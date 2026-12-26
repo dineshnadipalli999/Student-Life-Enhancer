@@ -28,6 +28,31 @@ enum OpportunityType {
   PART_TIME
 }
 
+enum GroupVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum GroupMembershipRole {
+  OWNER
+  MEMBER
+}
+
+enum ResourceType {
+  VIDEO
+  LESSON
+  QUIZ
+  NOTE
+  DOCUMENT
+}
+
+enum AssessmentKind {
+  EXAM
+  QUIZ
+  ASSIGNMENT
+  ACTIVITY
+}
+
 model User {
   id            String           @id @default(cuid())
   name          String
@@ -46,6 +71,14 @@ model User {
   careerMatches CareerMatch[]
   projects      Project[]
   courseProgress CourseProgress[]
+  ownedGroups   StudyGroup[] @relation("GroupOwner")
+  memberships   GroupMembership[]
+  resources     GroupResource[]
+  academicRecords AcademicRecord[]
+  videoProgress VideoProgress[]
+  quizzesCreated Quiz[] @relation("QuizCreator")
+  quizAttempts QuizAttempt[]
+  videosCreated EducationalVideo[]
 }
 
 model StudentProfile {
@@ -129,12 +162,163 @@ model CareerMatch {
 model Resume {
   id        String   @id @default(cuid())
   userId    String
+  name      String   @default("My Resume")
+  template  String   @default("ats")
+  data      Json?
   targetRole String
   fileUrl   String?
   fileName  String?
   score     Float?
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model StudyGroup {
+  id              String         @id @default(cuid())
+  ownerId         String
+  name            String
+  description     String?
+  subject         String?
+  category        String?
+  objectives      String?
+  imageUrl        String?
+  visibility      GroupVisibility @default(PUBLIC)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  owner           User           @relation("GroupOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  memberships     GroupMembership[]
+  resources       GroupResource[]
+  quizzes         Quiz[]
+
+  @@index([visibility, subject])
+  @@index([ownerId])
+}
+
+model GroupMembership {
+  id        String              @id @default(cuid())
+  groupId   String
+  userId    String
+  role      GroupMembershipRole @default(MEMBER)
+  approved  Boolean             @default(true)
+  joinedAt  DateTime            @default(now())
+  group     StudyGroup          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+}
+
+model GroupResource {
+  id          String       @id @default(cuid())
+  groupId     String
+  creatorId   String
+  type        ResourceType
+  title       String
+  description String?
+  subject     String?
+  content     String?
+  url         String?
+  metadata    Json?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  group       StudyGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  creator     User         @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, type])
+  @@index([creatorId])
+}
+
+model AcademicRecord {
+  id          String         @id @default(cuid())
+  userId      String
+  subject     String
+  topic       String?
+  kind        AssessmentKind
+  score       Float
+  maxScore    Float
+  attempts    Int            @default(1)
+  occurredAt  DateTime       @default(now())
+  createdAt   DateTime       @default(now())
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, subject, topic])
+  @@index([occurredAt])
+}
+
+model EducationalVideo {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  subject     String?
+  topic       String?
+  url         String
+  thumbnailUrl String?
+  published   Boolean  @default(false)
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  progress    VideoProgress[]
+
+  @@index([published, subject, topic])
+  @@index([createdById])
+}
+
+model VideoProgress {
+  id          String            @id @default(cuid())
+  userId      String
+  videoId     String
+  completed   Boolean           @default(false)
+  completedAt DateTime?
+  updatedAt   DateTime          @updatedAt
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video       EducationalVideo @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, videoId])
+}
+
+model Quiz {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  subject     String?
+  topic       String?
+  durationMin Int?
+  availableFrom DateTime?
+  availableUntil DateTime?
+  instructions String?
+  questions   Json
+  published   Boolean  @default(false)
+  isGlobal    Boolean  @default(true)
+  groupId     String?
+  creatorId   String
+  attemptLimit Int     @default(1)
+  releaseResults Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  group       StudyGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  creator     User      @relation("QuizCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  attempts    QuizAttempt[]
+
+  @@index([published, isGlobal])
+  @@index([groupId])
+  @@index([creatorId])
+}
+
+model QuizAttempt {
+  id          String   @id @default(cuid())
+  quizId      String
+  userId      String
+  answers     Json
+  score       Float
+  maxScore    Float
+  submittedAt DateTime @default(now())
+  quiz        Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([quizId, userId, submittedAt])
+  @@index([userId, submittedAt])
 }
 
 model Course {

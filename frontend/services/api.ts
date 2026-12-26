@@ -1,4 +1,5 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5010";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5010";
+export const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
 export async function apiFetch<T>(endpoint:string, options?:RequestInit):Promise<T>{
   const isFormData = typeof FormData !== "undefined" && options?.body instanceof FormData;
   const stored = typeof window !== "undefined" ? localStorage.getItem("auth_user") : null;

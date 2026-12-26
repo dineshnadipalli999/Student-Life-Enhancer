@@ -3,7 +3,7 @@ import "./globals.css";
 import ClientAppShell from "@/components/layout/ClientAppShell";
 
 export const metadata: Metadata = {
-  title: "Student Life Enhancer+",
+  title: "Student Life Enhancer",
   description:
     "AI-driven career, learning and opportunity intelligence platform",
 };

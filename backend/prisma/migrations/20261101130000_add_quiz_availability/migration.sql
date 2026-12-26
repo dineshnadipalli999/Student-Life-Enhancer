@@ -1,0 +1,2 @@
+ALTER TABLE "Quiz" ADD COLUMN "availableFrom" TIMESTAMP(3);
+ALTER TABLE "Quiz" ADD COLUMN "availableUntil" TIMESTAMP(3);
